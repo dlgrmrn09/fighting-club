@@ -1,16 +1,28 @@
 import express from "express";
 import dotenv from "dotenv";
-
-const PORT = process.env.PORT || 3000;
+import authRoutes from "./routes/authRoutes.js";
+import sequelize from "./config/sequelize.js";
 
 dotenv.config();
 
 const app = express();
 
-app.get("/", (req, res) => {
-  res.send("Hello World!");
-});
+app.use(express.json());
+app.use("/api/auth", authRoutes);
 
-app.listen(PORT, () => {
-  console.log(`Сервер ${PORT} дээр ажиллаж байна`);
-});
+const PORT = process.env.PORT || 3000;
+
+const startServer = async () => {
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync();
+    app.listen(PORT, () => {
+      console.log(`Сервер ${PORT} порт дээр ажиллаж байна.`);
+    });
+  } catch (error) {
+    console.error("Сервер асаахад алдаа гарлаа:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
